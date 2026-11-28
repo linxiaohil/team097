@@ -126,6 +126,18 @@ public:
            visitStamp_ = 0;
            markStamp_ = 0;
            myTrail_.reserve(tileCount_);
+           for (int k = 0; k < tileCount_; ++k) {
+               for (int d = 0; d < 4; ++d) {
+                   const int dx = strat_detail::DX[d], dy = strat_detail::DY[d];
+                   const int x = k % W_ + dx, y = k / W_ + dy;
+                   auto& move = moves_[k][d];
+                   if (!inb(x, y) || terr_[idx(x, y)] == T_WALL) continue;
+                   move.first = idx(x, y);
+                   if (!boost_[k]) move.last = move.first;
+                   else if (inb(x + dx, y + dy) && terr_[idx(x + dx, y + dy)] != T_WALL)
+                       move.last = idx(x + dx, y + dy);
+               }
+           }
        }
        std::string act(const bot_sdk::TurnState& state) {
            t0_ = std::chrono::steady_clock::now();
@@ -188,9 +200,10 @@ private:
        std::vector<int> myTrail_;
        // ================= derived per turn =================
        std::array<int, MAXC> de_{};        // opponent rounds to reach each cell
-       std::array<int, MAXC> deCell_{};   // opponent BFS distance in cells
-       std::array<int, MAXC> dm_{};       // my BFS distance in cells (avoid own contour)
-       std::array<int, MAXC> dmPar_{};    // parent direction along my BFS
+       struct Move { int first = -1, last = -1; };
+       struct RouteNode { int cell, heading, turns, firstDir, deadline; };
+       std::array<std::array<Move, 4>, MAXC> moves_{};
+       std::array<RouteNode, MAXC * 4> routes_{};
        std::array<int, MAXC> hd_{};       // distance to my territory in cells
        std::array<int, MAXP> ps_{};
        std::array<std::uint64_t, 48> rOwn_{}, rTrl_{};
@@ -199,7 +212,8 @@ private:
        std::array<int, MAXC> added_{};
        int visitStamp_ = 0;
        int markStamp_ = 0;
-       int Te_ = INF;
+       int enemyHomeTick_ = INF;
+       int scoreLead_ = 0;
        int minDe_ = INF;
        double constGain_ = 0;
        std::array<int, MAXC> qbuf_{};
@@ -222,6 +236,7 @@ private:
        int moveSteps(int x, int y) const { return boost_[y * W_ + x] ? 2 : 1; }
        void readState(const bot_sdk::TurnState& st) {
            turnNo_ = st.turn;
+           scoreLead_ = st.score[seat_] - st.score[opp_];
            for (int y = 0; y < H_; ++y) {
                const std::string& orow = st.owner[y];
                const std::string& crow = st.contour[y];
@@ -265,52 +280,39 @@ private:
            double v = (terr_[k] == T_KEY) ? 3.0 : 1.0;
            return own_[k] == opp_ ? v * P_EW : v;
        }
-       // BFS from (sx,sy); first step cannot reverse; enemy's own contour blocked.
+       // A graph edge is one whole command. A beam can sweep an intermediate
+       // cell even when its second step hits a wall. Only landings enter the queue.
        void buildEnemyReach() {
-           int sx, sy, extra, speed;
-           if (opAlive_) {
-               sx = opX_; sy = opY_; extra = 0;
-               speed = moveSteps(opX_, opY_);
-           } else {
-               sx = calibX_[opp_]; sy = calibY_[opp_];
-               extra = opRestart_;
-               speed = 1;
-           }
-           for (int k = 0; k < tileCount_; ++k) deCell_[k] = INF;
-           int qh = 0, qt = 0;
-           int s = idx(sx, sy);
-           deCell_[s] = 0;
-           for (int d = 0; d < 4; ++d) {
-               if (opAlive_ && d == (opDir_ ^ 1)) continue;
-               int nx = sx + strat_detail::DX[d], ny = sy + strat_detail::DY[d];
-               if (!inb(nx, ny)) continue;
-               int k = ny * W_ + nx;
-               if (terr_[k] == T_WALL || deCell_[k] != INF) continue;
-               if (opAlive_ && trl_[k] == opp_) continue;
-               deCell_[k] = 1;
-               qbuf_[qt++] = k;
-           }
-           while (qh < qt) {
-               int k = qbuf_[qh++];
-               int x = k % W_, y = k / W_;
+           const int start = opAlive_ ? idx(opX_, opY_) : idx(calibX_[opp_], calibY_[opp_]);
+           const int heading = opAlive_ ? opDir_ : opp_;
+           const int delay = opAlive_ ? 0 : opRestart_;
+           std::array<bool, MAXC * 4> seen{};
+           std::fill(de_.begin(), de_.end(), INF);
+           de_[start] = delay;
+           enemyHomeTick_ = own_[start] == opp_ ? 2 * delay : INF;
+           int head = 0, tail = 1;
+           routes_[0] = {start, heading, delay, -1, 0};
+           seen[4 * start + heading] = true;
+           while (head < tail) {
+               const auto node = routes_[head++];
+               const int turn = node.turns + 1, tick = 2 * turn - 1;
                for (int d = 0; d < 4; ++d) {
-                   int nx = x + strat_detail::DX[d], ny = y + strat_detail::DY[d];
-                   if (!inb(nx, ny)) continue;
-                   int nk = ny * W_ + nx;
-                   if (terr_[nk] == T_WALL || deCell_[nk] != INF) continue;
-                   if (opAlive_ && trl_[nk] == opp_) continue;
-                   deCell_[nk] = deCell_[k] + 1;
-                   qbuf_[qt++] = nk;
+                   if (d == (node.heading ^ 1)) continue;
+                   const auto move = moves_[node.cell][d];
+                   if (move.first < 0 || (trl_[move.first] == opp_ && tick <= enemyHomeTick_)) continue;
+                   de_[move.first] = std::min(de_[move.first], turn);
+                   if (own_[move.first] == opp_) enemyHomeTick_ = std::min(enemyHomeTick_, tick);
+                   if (move.last < 0) continue;
+                   if (move.last != move.first) {
+                       if (trl_[move.last] == opp_ && tick + 1 <= enemyHomeTick_) continue;
+                       de_[move.last] = std::min(de_[move.last], turn);
+                       if (own_[move.last] == opp_) enemyHomeTick_ = std::min(enemyHomeTick_, tick + 1);
+                   }
+                   int state = 4 * move.last + d;
+                   if (seen[state]) continue;
+                   seen[state] = true;
+                   routes_[tail++] = {move.last, d, turn, -1, 0};
                }
-           }
-           for (int k = 0; k < tileCount_; ++k) {
-               de_[k] = (deCell_[k] >= INF) ? INF : extra + (deCell_[k] + speed - 1) / speed;
-           }
-           Te_ = INF;
-           for (int k = 0; k < tileCount_; ++k) {
-               if (own_[k] != opp_ || deCell_[k] >= INF) continue;
-               int r = extra + (deCell_[k] + speed - 1) / speed;
-               if (r < Te_) Te_ = r;
            }
        }
        void buildHomeDist() {
@@ -332,30 +334,43 @@ private:
                }
            }
        }
-       void buildMyDist() {
-           int qh = 0, qt = 0;
-           int st = idx(meX_, meY_);
-           for (int k = 0; k < tileCount_; ++k) dm_[k] = INF;
-           dm_[st] = 0;
-           for (int d = 0; d < 4; ++d) {
-               if (d == (meDir_ ^ 1)) continue;
-               int nx = meX_ + strat_detail::DX[d], ny = meY_ + strat_detail::DY[d];
-               if (!inb(nx, ny)) continue;
-               int k = ny * W_ + nx;
-               if (terr_[k] == T_WALL || trl_[k] == seat_ || dm_[k] != INF) continue;
-               dm_[k] = 1; dmPar_[k] = d; qbuf_[qt++] = k;
-           }
-           while (qh < qt) {
-               int k = qbuf_[qh++];
-               int x = k % W_, y = k / W_;
+       // Search for a cut before the opponent can close. Remember when the
+       // earliest exposed cell on this route can be reached by the opponent.
+       int intercept(int remaining, int& arrival) {
+           if (!opAlive_ || opTl_ == 0) return -1;
+           const int horizon = std::min({remaining, (enemyHomeTick_ + 1) / 2, minDe_ - 1});
+           if (horizon < 1) return -1;
+           std::array<bool, MAXC * 4> seen{};
+           const int start = idx(meX_, meY_);
+           int head = 0, tail = 1;
+           routes_[0] = {start, meDir_, 0, -1, horizon};
+           seen[4 * start + meDir_] = true;
+           while (head < tail) {
+               const auto node = routes_[head++];
+               const int t = node.turns + 1;
+               if (t > node.deadline) continue;
                for (int d = 0; d < 4; ++d) {
-                   int nx = x + strat_detail::DX[d], ny = y + strat_detail::DY[d];
-                   if (!inb(nx, ny)) continue;
-                   int nk = ny * W_ + nx;
-                   if (terr_[nk] == T_WALL || trl_[nk] == seat_ || dm_[nk] != INF) continue;
-                   dm_[nk] = dm_[k] + 1; dmPar_[nk] = d; qbuf_[qt++] = nk;
+                   if (d == (node.heading ^ 1)) continue;
+                   const auto move = moves_[node.cell][d];
+                   if (move.last < 0 || trl_[move.first] == seat_ || trl_[move.last] == seat_) continue;
+                   const int first = node.turns == 0 ? d : node.firstDir;
+                   int safeUntil = node.deadline;
+                   for (int step = 0; step < (move.first == move.last ? 1 : 2); ++step) {
+                       const int cell = step == 0 ? move.first : move.last;
+                       if (trl_[cell] == opp_ && 2 * t - 1 + step <= enemyHomeTick_) {
+                           arrival = t;
+                           return first;
+                       }
+                       if (own_[cell] != seat_) safeUntil = std::min(safeUntil, de_[cell] - 1);
+                       if (safeUntil < t) break;
+                   }
+                   int state = 4 * move.last + d;
+                   if (t >= safeUntil || seen[state]) continue;
+                   seen[state] = true;
+                   routes_[tail++] = {move.last, d, t, first, safeUntil};
                }
            }
+           return -1;
        }
        bool simulate(const Leg* legs, int nl, Sim& s) {
            ++visitStamp_;
@@ -451,36 +466,43 @@ private:
            }
            return false;
        }
-       // pick a move that stays inside own territory as long as possible
-       int stayInside() const {
-           int bestD = -1, bestScore = -1;
-           for (int d = 0; d < 4; ++d) {
-               if (d == (meDir_ ^ 1)) continue;
-               int nx = meX_ + strat_detail::DX[d], ny = meY_ + strat_detail::DY[d];
-               if (!inb(nx, ny)) continue;
-               int k = ny * W_ + nx;
-               if (terr_[k] == T_WALL || trl_[k] == seat_) continue;
-               int score = 0;
-               if (own_[k] == seat_) {
-                   score = 1;
-                   std::function<int(int, int, int, int)> go = [&](int x, int y, int dir, int depth) -> int {
-                       if (depth == 0) return 0;
-                       int best = 0;
-                       for (int e = 0; e < 4; ++e) {
-                           if (e == (dir ^ 1)) continue;
-                           int ax = x + strat_detail::DX[e], ay = y + strat_detail::DY[e];
-                           if (!inb(ax, ay)) continue;
-                           int ak = ay * W_ + ax;
-                           if (own_[ak] != seat_ || terr_[ak] == T_WALL || trl_[ak] == seat_) continue;
-                           best = std::max(best, 1 + go(ax, ay, e, depth - 1));
+       // Reposition inside our territory towards a productive place to start the
+       // next loop. Straight-line depth and enemy arrival distinguish boundaries.
+       int frontierMove() {
+           std::array<bool, MAXC * 4> seen{};
+           const int start = idx(meX_, meY_);
+           int head = 0, tail = 1, bestDir = -1;
+           int bestScore = -INF;
+           routes_[0] = {start, meDir_, 0, -1, 0};
+           seen[4 * start + meDir_] = true;
+           while (head < tail) {
+               const auto node = routes_[head++];
+               for (int d = 0; d < 4; ++d) {
+                   if (d == (node.heading ^ 1)) continue;
+                   const auto move = moves_[node.cell][d];
+                   if (move.last < 0 || trl_[move.first] == seat_ || trl_[move.last] == seat_) continue;
+                   if (own_[move.first] == seat_ && own_[move.last] == seat_) {
+                       int state = 4 * move.last + d;
+                       if (!seen[state] && node.turns < 16) {
+                           seen[state] = true;
+                           routes_[tail++] = {move.last, d, node.turns + 1, node.turns ? node.firstDir : d, 0};
                        }
-                       return best;
-                   };
-                   score += go(nx, ny, d, 6);
+                       continue;
+                   }
+                   if (node.turns == 0 || node.cell == start || maxTurns_ - turnNo_ < node.turns + 3) continue;
+                   const int safety = std::min(15, de_[move.last] - node.turns);
+                   if (safety < (scoreLead_ > 0 ? 5 : 3)) continue;
+                   int score = safety - 3 * node.turns;
+                   int cell = node.cell;
+                   for (int i = 0; i < 5; ++i) {
+                       cell = moves_[cell][d].first;
+                       if (cell < 0 || base_[cell] >= 0 || own_[cell] == seat_) break;
+                       score += 3 + (terr_[cell] == T_KEY ? 3 : 0) + (own_[cell] == opp_ ? 1 : 0);
+                   }
+                   if (score > bestScore) { bestScore = score; bestDir = node.firstDir; }
                }
-               if (score > bestScore && stepSafe(d)) { bestScore = score; bestD = d; }
            }
-           return bestD;
+           return bestDir;
        }
        bool stepSafe(int d) const {
            int x = meX_, y = meY_;
@@ -624,53 +646,14 @@ private:
            if (bestDir >= 0) {
                if (simulate(bestLegs, bestNl, s)) bestL = s.turns; else bestL = INF;
            }
-           // ---- attack candidates ----
-           {
-               buildMyDist();
-               if (opAlive_ && opTl_ > 0) {
-                   int bk = -1, bd = INF;
-                   for (int k = 0; k < tileCount_; ++k) {
-                       if (trl_[k] == opp_ && dm_[k] < bd) { bd = dm_[k]; bk = k; }
-                   }
-                   if (bk >= 0 && bd < INF) {
-                       int mySpeed = moveSteps(meX_, meY_);
-                       int myRounds = (bd + mySpeed - 1) / mySpeed;
-                       if (myRounds <= Te_) {
-                           int T = myRounds + (hd_[bk] >= INF ? 1000 : hd_[bk]);
-                           if (myRounds <= limitT) {
-                               int dirsBuf[128], n = 0;
-                               int c = bk;
-                               while (c != idx(meX_, meY_) && n < 120) {
-                                   int d = dmPar_[c];
-                                   dirsBuf[n++] = d;
-                                   c = (c % W_ - strat_detail::DX[d]) + (c / W_ - strat_detail::DY[d]) * W_;
-                               }
-                               std::reverse(dirsBuf, dirsBuf + n);
-                               bool safe = n > 0 && c == idx(meX_, meY_) && stepSafe(dirsBuf[0]);
-                               int x = meX_, y = meY_;
-                               for (int i = 0; i < n && safe; ++i) {
-                                   x += strat_detail::DX[dirsBuf[i]]; y += strat_detail::DY[dirsBuf[i]];
-                                   int k = y * W_ + x;
-                                   if (i == n - 1) break;
-                                   if (own_[k] == seat_) continue;
-                                   if (de_[k] <= myRounds) safe = false;
-                               }
-                               if (safe && meTl_ > 0) {
-                                   for (int k : myTrail_) {
-                                       if (de_[k] <= myRounds) { safe = false; break; }
-                                   }
-                               }
-                               if (safe) {
-                                   double V = P_KB + P_KW * opTl_;
-                                   double rate = V / (myRounds + 2.0);
-                                   if (rate > bestRate) {
-                                       bestRate = rate; bestDir = dirsBuf[0];
-                                       bestNl = 0; bestL = T;
-                                   }
-                               }
-                           }
-                       }
-                   }
+           int arrival = 0;
+           int attackDir = intercept(remaining, arrival);
+           if (attackDir >= 0) {
+               const double disrupted = P_KB + P_KW * opTl_ + 0.12 * std::min(1600, opTl_ * opTl_);
+               if (disrupted / (arrival + 2.0) > bestRate) {
+                   bestDir = attackDir;
+                   bestNl = 0;
+                   bestL = arrival;
                }
            }
 #ifdef DEBUG
@@ -704,7 +687,7 @@ private:
            }
 #endif
            if (meTl_ == 0) {
-               int d = stayInside();
+               int d = frontierMove();
                if (d >= 0) return d;
            }
            {
@@ -716,7 +699,8 @@ private:
                    int k = ny * W_ + nx;
                    if (terr_[k] == T_WALL || trl_[k] == seat_) continue;
                    if (!stepSafe(d)) continue;
-                   int v = hd_[k];
+                   const int landing = moves_[idx(meX_, meY_)][d].last;
+                   int v = hd_[landing];
                    if (v < bv) { bv = v; bd = d; }
                }
                if (bd >= 0) return bd;
