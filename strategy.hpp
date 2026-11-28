@@ -389,7 +389,16 @@ private:
                        if (y < s.miny) s.miny = y;
                        if (y > s.maxy) s.maxy = y;
                        if (own_[k] == seat_) {
-                           if (hasTrail) { s.cap = true; ++s.turns; s.L = s.n; return true; }
+                           if (hasTrail) {
+                               if (st + 1 < steps) {
+                                   int nx = x + strat_detail::DX[d], ny = y + strat_detail::DY[d];
+                                   if (!inb(nx, ny) || terr_[idx(nx, ny)] == T_WALL) return false;
+                               }
+                               s.cap = true;
+                               ++s.turns;
+                               s.L = s.n;
+                               return true;
+                           }
                        } else {
                            visit_[k] = visitStamp_;
                            s.tcells[s.nt++] = k;
@@ -431,7 +440,7 @@ private:
                        ++walked;
                        if (!inb(x, y)) return false;
                        if (x == tx && y == ty) {
-                           int remLen = (len < 0) ? -1 : len - walked;
+                           int remLen = (len < 0) ? -1 : std::max(0, len - walked);
                            outNl = 0;
                            if (remLen != 0 && outNl < 6) out[outNl++] = {d, remLen};
                            for (int j = li + 1; j < nl && outNl < 6; ++j) out[outNl++] = legs[j];
@@ -485,7 +494,7 @@ private:
            return true;
        }
        int decide() {
-           int remaining = maxTurns_ - turnNo_;
+           int remaining = maxTurns_ - turnNo_ + 1;
            // prefix sums of own==seat
            int W1 = W_ + 1;
            for (int y = 0; y < H_; ++y) {
@@ -628,7 +637,7 @@ private:
                        int myRounds = (bd + mySpeed - 1) / mySpeed;
                        if (myRounds <= Te_) {
                            int T = myRounds + (hd_[bk] >= INF ? 1000 : hd_[bk]);
-                           if (T <= limitT) {
+                           if (myRounds <= limitT) {
                                int dirsBuf[128], n = 0;
                                int c = bk;
                                while (c != idx(meX_, meY_) && n < 120) {
@@ -637,7 +646,7 @@ private:
                                    c = (c % W_ - strat_detail::DX[d]) + (c / W_ - strat_detail::DY[d]) * W_;
                                }
                                std::reverse(dirsBuf, dirsBuf + n);
-                               bool safe = n > 0;
+                               bool safe = n > 0 && c == idx(meX_, meY_) && stepSafe(dirsBuf[0]);
                                int x = meX_, y = meY_;
                                for (int i = 0; i < n && safe; ++i) {
                                    x += strat_detail::DX[dirsBuf[i]]; y += strat_detail::DY[dirsBuf[i]];
@@ -706,6 +715,7 @@ private:
                    if (!inb(nx, ny)) continue;
                    int k = ny * W_ + nx;
                    if (terr_[k] == T_WALL || trl_[k] == seat_) continue;
+                   if (!stepSafe(d)) continue;
                    int v = hd_[k];
                    if (v < bv) { bv = v; bd = d; }
                }
