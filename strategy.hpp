@@ -175,6 +175,7 @@ private:
            int n;
            int L;
            int turns;
+           int closureTick;
            bool cap;
            int cells[MAXL];
            int nt;
@@ -206,6 +207,8 @@ private:
        std::vector<int> myTrail_;
        // ================= derived per turn =================
        std::array<int, MAXC> de_{};        // opponent rounds to reach each cell
+       std::array<int, MAXC> sweepTick_{};
+       std::array<bool, 4> collisionRisk_{};
        struct Move { int first = -1, last = -1; };
        struct RouteNode { int cell, heading, turns, firstDir, deadline; };
        std::array<std::array<Move, 4>, MAXC> moves_{};
@@ -222,7 +225,8 @@ private:
        int enemyHomeTick_ = INF;
        int scoreLead_ = 0;
        int minDe_ = INF;
-       double constGain_ = 0;
+       int minSweep_ = INF;
+       std::array<int, 2> exposed_{};
        std::array<int, MAXC> qbuf_{};
        // ================= plan =================
        Leg planLegs_[6]{};
@@ -237,9 +241,6 @@ private:
        // ================= helpers =================
        bool inb(int x, int y) const { return x >= 0 && y >= 0 && x < W_ && y < H_; }
        int idx(int x, int y) const { return y * W_ + x; }
-       bool inMyCalib(int x, int y) const {
-           return std::abs(x - calibX_[seat_]) <= 1 && std::abs(y - calibY_[seat_]) <= 1;
-       }
        int moveSteps(int x, int y) const { return boost_[y * W_ + x] ? 2 : 1; }
        void readState(const bot_sdk::TurnState& st) {
            turnNo_ = st.turn;
@@ -268,18 +269,22 @@ private:
            }
        }
        void buildRows() {
+           exposed_.fill(0);
            for (int y = 0; y < H_; ++y) {
                std::uint64_t o = 0, t = 0;
                for (int x = 0; x < W_; ++x) {
                    int k = y * W_ + x;
                    if (own_[k] == seat_) o |= 1ULL << x;
                    if (trl_[k] == seat_) t |= 1ULL << x;
+                   const int owner = own_[k];
+                   if (owner >= 0 && base_[k] < 0) {
+                       for (const auto& move : moves_[k])
+                           exposed_[owner] += move.first < 0 || own_[move.first] != owner;
+                   }
                }
                rOwn_[y] = o;
                rTrl_[y] = t;
            }
-           constGain_ = 0;
-           for (int k : myTrail_) constGain_ += cellVal(k);
        }
        double cellVal(int k) const {
            if (base_[k] >= 0 || terr_[k] == T_WALL) return 0;
@@ -295,7 +300,9 @@ private:
            const int delay = opAlive_ ? 0 : opRestart_;
            std::array<bool, MAXC * 4> seen{};
            std::fill(de_.begin(), de_.end(), INF);
+           sweepTick_.fill(INF);
            de_[start] = delay;
+           sweepTick_[start] = 2 * delay;
            enemyHomeTick_ = own_[start] == opp_ ? 2 * delay : INF;
            int head = 0, tail = 1;
            routes_[0] = {start, heading, delay, -1, 0};
@@ -308,11 +315,13 @@ private:
                    const auto move = moves_[node.cell][d];
                    if (move.first < 0 || (trl_[move.first] == opp_ && tick <= enemyHomeTick_)) continue;
                    de_[move.first] = std::min(de_[move.first], turn);
+                   sweepTick_[move.first] = std::min(sweepTick_[move.first], tick);
                    if (own_[move.first] == opp_) enemyHomeTick_ = std::min(enemyHomeTick_, tick);
                    if (move.last < 0) continue;
                    if (move.last != move.first) {
                        if (trl_[move.last] == opp_ && tick + 1 <= enemyHomeTick_) continue;
                        de_[move.last] = std::min(de_[move.last], turn);
+                       sweepTick_[move.last] = std::min(sweepTick_[move.last], tick + 1);
                        if (own_[move.last] == opp_) enemyHomeTick_ = std::min(enemyHomeTick_, tick + 1);
                    }
                    int state = 4 * move.last + d;
@@ -321,6 +330,32 @@ private:
                    routes_[tail++] = {move.last, d, turn, -1, 0};
                }
            }
+       }
+       // Head collisions precede contour sweeps. The second substep has a
+       // head collision only when both beams still have a move to make.
+       bool canCollide(int direction) const {
+           if (!opAlive_) return false;
+           const int me = idx(meX_, meY_), them = idx(opX_, opY_);
+           const auto mine = moves_[me][direction];
+           if (mine.first < 0) return false;
+           for (int d = 0; d < 4; ++d) {
+               if (d == (opDir_ ^ 1)) continue;
+               const auto other = moves_[them][d];
+               if (other.first < 0) continue;
+               if (mine.first == other.first || (mine.first == them && other.first == me)) {
+                   if (own_[mine.first] != seat_) return true;
+                   if (own_[other.first] != opp_) continue;
+               }
+               if (mine.last < 0 || other.last < 0 || mine.last == mine.first ||
+                   other.last == other.first || trl_[mine.first] == opp_ ||
+                   trl_[other.first] == opp_) continue;
+               if (mine.last == other.last || (mine.last == other.first && other.last == mine.first)) {
+                   // If we close on substep one our ownership can expand before
+                   // this collision; treat these uncertain cells conservatively.
+                   if (own_[mine.last] != seat_) return true;
+               }
+           }
+           return false;
        }
        void buildHomeDist() {
            int qh = 0, qt = 0;
@@ -360,6 +395,7 @@ private:
                    if (d == (node.heading ^ 1)) continue;
                    const auto move = moves_[node.cell][d];
                    if (move.last < 0 || trl_[move.first] == seat_ || trl_[move.last] == seat_) continue;
+                   if (node.turns == 0 && collisionRisk_[d]) continue;
                    const int first = node.turns == 0 ? d : node.firstDir;
                    int safeUntil = node.deadline;
                    for (int step = 0; step < (move.first == move.last ? 1 : 2); ++step) {
@@ -380,6 +416,7 @@ private:
            return -1;
        }
        bool simulate(const Leg* legs, int nl, Sim& s) {
+           if (collisionRisk_[legs[0].d]) return false;
            ++visitStamp_;
            int x = meX_, y = meY_;
            bool hasTrail = meTl_ > 0;
@@ -417,6 +454,7 @@ private:
                                    if (!inb(nx, ny) || terr_[idx(nx, ny)] == T_WALL) return false;
                                }
                                s.cap = true;
+                               s.closureTick = 2 * s.turns + st + 1;
                                ++s.turns;
                                s.L = s.n;
                                return true;
@@ -481,10 +519,10 @@ private:
            return false;
        }
        bool pathSafe(const Sim& s) const {
-           int L = s.turns + P_MARGIN;
-           if (meTl_ > 0 && minDe_ <= L) return false;
+           const int deadline = s.closureTick + 2 * P_MARGIN;
+           if (meTl_ > 0 && minSweep_ <= deadline) return false;
            for (int i = 0; i < s.nt; ++i) {
-               if (de_[s.tcells[i]] <= L) return false;
+               if (sweepTick_[s.tcells[i]] <= deadline) return false;
            }
            return true;
        }
@@ -571,6 +609,7 @@ private:
        }
        int decide() {
            int remaining = maxTurns_ - turnNo_ + 1;
+           for (int d = 0; d < 4; ++d) collisionRisk_[d] = canCollide(d);
            // prefix sums of own==seat
            int W1 = W_ + 1;
            for (int y = 0; y < H_; ++y) {
@@ -583,7 +622,11 @@ private:
            buildRows();
            buildEnemyReach();
            minDe_ = INF;
-           for (int k : myTrail_) minDe_ = std::min(minDe_, de_[k]);
+           minSweep_ = INF;
+           for (int k : myTrail_) {
+               minDe_ = std::min(minDe_, de_[k]);
+               minSweep_ = std::min(minSweep_, sweepTick_[k]);
+           }
            buildHomeDist();
            // commitment: while outside, the plan may never get longer than what is left
            if (!meAlive_ || meTl_ == 0) { committed_ = INF; planNl_ = 0; }
@@ -779,6 +822,7 @@ private:
                    if (!inb(nx, ny)) continue;
                    int k = ny * W_ + nx;
                    if (terr_[k] == T_WALL || trl_[k] == seat_) continue;
+                   if (collisionRisk_[d]) continue;
                    if (!stepSafe(d)) continue;
                    const int landing = moves_[idx(meX_, meY_)][d].last;
                    int v = hd_[landing];
@@ -801,10 +845,6 @@ private:
                int k = s.tcells[i];
                wall[k / W_] |= 1ULL << (k % W_);
            }
-           double g = constGain_;
-           for (int i = 0; i < s.nt; ++i) g += cellVal(s.tcells[i]);
-           for (int k : myTrail_) mark_[k] = markStamp_;
-           for (int i = 0; i < s.nt; ++i) mark_[s.tcells[i]] = markStamp_;
            std::uint64_t edge = edgeMask_;
            for (int y = 0; y < H_; ++y) {
                std::uint64_t fr = ~wall[y] & rowFull_;
@@ -830,37 +870,40 @@ private:
            }
            int added = 0;
            for (int y = 0; y < H_; ++y) {
-               std::uint64_t enc = ~wall[y] & rowFull_ & ~reach[y];
+               // Unreached cells include our contour. Protected enemy base
+               // cells can block this flood but must never change ownership.
+               std::uint64_t enc = rowFull_ & ~rOwn_[y] & ~reach[y];
                while (enc) {
                    int bit = strat_detail::ctz64(enc);
                    enc &= enc - 1;
                    int k = y * W_ + bit;
                    if (base_[k] < 0 && terr_[k] != T_WALL && own_[k] != seat_) {
-                       g += cellVal(k);
                        mark_[k] = markStamp_;
                        added_[added++] = k;
                    }
                }
            }
-           int dE = 0;
-           for (int k : myTrail_) dE += edgeDeltaOf(k);
-           for (int i = 0; i < s.nt; ++i) dE += edgeDeltaOf(s.tcells[i]);
-           for (int i = 0; i < added; ++i) dE += edgeDeltaOf(added_[i]);
-           g -= dE / 3.0;
-           return g;
-       }
-       int edgeDeltaOf(int k) const {
-           int x = k % W_, y = k / W_;
-           int d = 0;
-           for (int dir = 0; dir < 4; ++dir) {
-               int nx = x + strat_detail::DX[dir], ny = y + strat_detail::DY[dir];
-               if (!inb(nx, ny)) { ++d; continue; }
-               int m = ny * W_ + nx;
-               if (mark_[m] == markStamp_) continue;
-               if (own_[m] == seat_) {
-                   if (!inMyCalib(nx, ny)) --d;
-               } else ++d;
+           double value = 0;
+           int ourEdges = exposed_[seat_], enemyEdges = exposed_[opp_];
+           for (int i = 0; i < added; ++i) {
+               const int k = added_[i];
+               value += cellVal(k);
+               const bool stolen = own_[k] == opp_;
+               for (const auto& move : moves_[k]) {
+                   const int m = move.first;
+                   if (m < 0) { ++ourEdges; enemyEdges -= stolen; continue; }
+                   const bool gained = mark_[m] == markStamp_;
+                   if (!gained) {
+                       if (own_[m] != seat_) ++ourEdges;
+                       else if (base_[m] < 0) --ourEdges;
+                   }
+                   if (stolen) {
+                       if (own_[m] != opp_) --enemyEdges;
+                       else if (!gained && base_[m] < 0) ++enemyEdges;
+                   }
+               }
            }
-           return d;
+           return value - (ourEdges / 3 - exposed_[seat_] / 3)
+                        + (enemyEdges / 3 - exposed_[opp_] / 3);
        }
 };
