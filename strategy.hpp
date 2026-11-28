@@ -126,7 +126,13 @@ public:
            visitStamp_ = 0;
            markStamp_ = 0;
            myTrail_.reserve(tileCount_);
+           const int spawnDistance = std::max(1, std::abs(calibX_[0] - calibX_[1])
+                                                + std::abs(calibY_[0] - calibY_[1]));
            for (int k = 0; k < tileCount_; ++k) {
+               const int x = k % W_, y = k / W_;
+               const int home = std::abs(x - calibX_[seat_]) + std::abs(y - calibY_[seat_]);
+               const int away = std::abs(x - calibX_[opp_]) + std::abs(y - calibY_[opp_]);
+               tileValue_[k] = (terr_[k] == T_KEY ? 3.0 : 1.0) * (1.0 + 0.32 * (home - away) / spawnDistance);
                for (int d = 0; d < 4; ++d) {
                    const int dx = strat_detail::DX[d], dy = strat_detail::DY[d];
                    const int x = k % W_ + dx, y = k / W_ + dy;
@@ -203,6 +209,7 @@ private:
        struct Move { int first = -1, last = -1; };
        struct RouteNode { int cell, heading, turns, firstDir, deadline; };
        std::array<std::array<Move, 4>, MAXC> moves_{};
+       std::array<double, MAXC> tileValue_{};
        std::array<RouteNode, MAXC * 4> routes_{};
        std::array<int, MAXC> hd_{};       // distance to my territory in cells
        std::array<int, MAXP> ps_{};
@@ -277,7 +284,7 @@ private:
        double cellVal(int k) const {
            if (base_[k] >= 0 || terr_[k] == T_WALL) return 0;
            if (own_[k] == seat_) return 0;
-           double v = (terr_[k] == T_KEY) ? 3.0 : 1.0;
+           const double v = tileValue_[k];
            return own_[k] == opp_ ? v * P_EW : v;
        }
        // A graph edge is one whole command. A beam can sweep an intermediate
@@ -424,6 +431,53 @@ private:
                }
            }
            s.L = s.n;
+           return false;
+       }
+       // Extend a short outbound path with legal turns towards the nearest
+       // territory, avoiding both the existing contour and this path's prefix.
+       bool completeLoop(const Leg* prefix, int prefixSize, int horizon, Leg* route, int& count) {
+           int cell = idx(meX_, meY_), heading = meDir_, leg = 0, walked = 0;
+           bool outside = meTl_ > 0;
+           count = 0;
+           ++visitStamp_;
+           for (int t = 0; t < std::min(horizon, 80); ++t) {
+               const bool outbound = leg < prefixSize;
+               if (!outbound && !outside) return false;
+               int best = -1, bestCost = INF;
+               for (int d = 0; d < 4; ++d) {
+                   if (d == (heading ^ 1) || (outbound && d != prefix[leg].d)) continue;
+                   const auto move = moves_[cell][d];
+                   if (move.last < 0 || trl_[move.first] == seat_ || visit_[move.first] == visitStamp_) continue;
+                   const bool closesFirst = outside && own_[move.first] == seat_;
+                   if (!closesFirst && (trl_[move.last] == seat_ || visit_[move.last] == visitStamp_)) continue;
+                   const int home = closesFirst ? 0 : hd_[move.last];
+                   const int cost = 24 * std::min(1000, home) - std::min(12, de_[move.last]) + (heading != d);
+                   if (cost < bestCost) { bestCost = cost; best = d; }
+               }
+               if (best < 0) return false;
+               if (count == 0 || route[count - 1].d != best) {
+                   if (count == 6) return false;
+                   route[count++] = {best, 0};
+               }
+               const auto move = moves_[cell][best];
+               const int steps = move.first == move.last ? 1 : 2;
+               for (int n = 0; n < steps; ++n) {
+                   const int next = n == 0 ? move.first : move.last;
+                   if (own_[next] == seat_) {
+                       if (outside) { route[count - 1].len = -1; return true; }
+                   } else {
+                       visit_[next] = visitStamp_;
+                       outside = true;
+                   }
+               }
+               route[count - 1].len += steps;
+               if (outbound) {
+                   walked += steps;
+                   if (walked >= prefix[leg].len) { ++leg; walked = 0; }
+               }
+               cell = move.last;
+               heading = best;
+           }
            return false;
        }
        bool pathSafe(const Sim& s) const {
@@ -598,6 +652,33 @@ private:
                if (rate > bestRate) {
                    bestRate = rate; bestDir = c.legs[0].d;
                    bestNl = c.nl; for (int j = 0; j < c.nl; ++j) bestLegs[j] = c.legs[j];
+               }
+           }
+           auto considerReturn = [&](const Leg* prefix, int length) {
+               Leg route[6];
+               int count = 0;
+               if (!completeLoop(prefix, length, limitT, route, count) ||
+                   !simulate(route, count, s) || !pathSafe(s)) return;
+               const double rate = exactGain(s) / (s.turns + P_C0);
+               if (rate > bestRate) {
+                   bestRate = rate;
+                   bestDir = route[0].d;
+                   bestNl = count;
+                   std::copy_n(route, count, bestLegs);
+               }
+           };
+           if (meTl_ > 0) considerReturn(nullptr, 0);
+           for (int d = 0; d < 4; ++d) {
+               if (d == (meDir_ ^ 1)) continue;
+               for (int length = 1; length <= 23 && elapsedMs() < 26.0; length += 2) {
+                   Leg prefix[2] = {{d, length}, {0, 0}};
+                   considerReturn(prefix, 1);
+                   for (int side : {0, 1}) {
+                       for (int lateral : {2, 5, 9, 15}) {
+                           prefix[1] = {(d < 2 ? 2 : 0) + side, lateral};
+                           considerReturn(prefix, 2);
+                       }
+                   }
                }
            }
            // random / hill-climbing refinement with the remaining budget
