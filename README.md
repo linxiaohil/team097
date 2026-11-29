@@ -2,7 +2,7 @@
 
 独立的[路线学习实验](experiments/route_learning/README.md)包含手工、线性、小型神经网络和两回合近身搜索四种方案，以及训练数据、权重和 240 局实战结果。
 
-当前参赛策略为 **v1.5**，与同名 Git 标签的源码一致。六个版本均有独立介绍和冻结标签，原版 v1.0 继续作为本地 baseline。
+当前参赛策略为 **领地内拦截（team097_patrol）**。在十张新的平台生成地图上换位对战，直接对 v1.5 取得 8 场胜利，对开局抢地取得 9 场胜利。v1.0 至 v1.5 均有独立介绍和冻结标签，原版 v1.0 继续作为本地 baseline。[选版依据与回放](docs/score-iteration/README.md)
 
 ## 版本变化
 
@@ -47,6 +47,10 @@ python -m engine team097_v1.5 team097_v1.4 -seed 2001
 ```
 
 本地的 `baseline` 与 v1.0 策略逐字节相同。每场对战在 `record` 下生成 JSON，双击材料包根目录的 `index.html` 即可选择回放。
+
+新平台裁判上的四种风格陪练、三个参赛候选和换位实测见[陪练评测](docs/sparring/README.md)。
+
+五个新候选在平台生成地图上对抗抢地策略的表现、同图换位分差及选版依据见[专项对战报告](docs/score-iteration/README.md)。
 
 新检出的仓库放在材料包的 `bots/team097`。如需从 Git 标签重建某个本地对手，可从材料包根目录运行 `git -C bots/team097 worktree add --detach ../team097_v1.4 v1.4`，对其他版本替换目录名和标签。简化参考策略位于仓库内的 `references/reference_sol`，复制到材料包的 `bots/reference_sol` 即可对战。已有目录可直接使用。
 

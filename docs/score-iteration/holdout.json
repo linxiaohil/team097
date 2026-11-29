@@ -1,0 +1,1059 @@
+{
+  "team097_sweep": {
+    "team097_v1.0": {
+      "score_legs": {
+        "losses": 10,
+        "wins": 10
+      },
+      "score_pairs": {
+        "0-2": 4,
+        "1-1": 2,
+        "2-0": 4
+      },
+      "official_pairs": {
+        "0-2": 4,
+        "1-1": 2,
+        "2-0": 4
+      },
+      "game_reasons_by_outcome": {
+        "score/loss": 10,
+        "score/win": 10
+      },
+      "match_reasons_by_outcome": {
+        "wins/loss": 4,
+        "score/win": 2,
+        "wins/win": 4
+      },
+      "mean_leg_margin": 33.5,
+      "minimum_worst_seat_margin": -945,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 293492,
+          "style": "blocks",
+          "replay": "record/20261129T085413Z_league_team097_sweep_team097_v1.0_293492.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -450,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -821,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -1271,
+          "worst_seat_margin": -821,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 639858,
+          "style": "lanes",
+          "replay": "record/20261129T085433Z_league_team097_sweep_team097_v1.0_639858.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 896,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -562,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 334,
+          "worst_seat_margin": -562,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 57072,
+          "style": "walls",
+          "replay": "record/20261129T085453Z_league_team097_sweep_team097_v1.0_57072.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 118,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 729,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 847,
+          "worst_seat_margin": 118,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 724574,
+          "style": "open",
+          "replay": "record/20261129T085513Z_league_team097_sweep_team097_v1.0_724574.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 388,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 300,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 688,
+          "worst_seat_margin": 300,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 494773,
+          "style": "mixed",
+          "replay": "record/20261129T085535Z_league_team097_sweep_team097_v1.0_494773.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -114,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -567,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -681,
+          "worst_seat_margin": -567,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 939047,
+          "style": "blocks",
+          "replay": "record/20261129T085556Z_league_team097_sweep_team097_v1.0_939047.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -170,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -351,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -521,
+          "worst_seat_margin": -351,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 881600,
+          "style": "lanes",
+          "replay": "record/20261129T085616Z_league_team097_sweep_team097_v1.0_881600.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -945,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -132,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -1077,
+          "worst_seat_margin": -945,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 881450,
+          "style": "walls",
+          "replay": "record/20261129T085638Z_league_team097_sweep_team097_v1.0_881450.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 276,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1048,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1324,
+          "worst_seat_margin": 276,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 411552,
+          "style": "open",
+          "replay": "record/20261129T085700Z_league_team097_sweep_team097_v1.0_411552.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 353,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 180,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 533,
+          "worst_seat_margin": 180,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 573625,
+          "style": "mixed",
+          "replay": "record/20261129T085722Z_league_team097_sweep_team097_v1.0_573625.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -34,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 528,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 494,
+          "worst_seat_margin": -34,
+          "winner": 0,
+          "reason": "score"
+        }
+      ]
+    },
+    "team097_v1.5": {
+      "score_legs": {
+        "wins": 12,
+        "losses": 8
+      },
+      "score_pairs": {
+        "1-1": 2,
+        "2-0": 5,
+        "0-2": 3
+      },
+      "official_pairs": {
+        "1-1": 2,
+        "2-0": 5,
+        "0-2": 3
+      },
+      "game_reasons_by_outcome": {
+        "score/win": 12,
+        "score/loss": 8
+      },
+      "match_reasons_by_outcome": {
+        "score/win": 1,
+        "wins/win": 5,
+        "wins/loss": 3,
+        "score/loss": 1
+      },
+      "mean_leg_margin": 273.55,
+      "minimum_worst_seat_margin": -1215,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 293492,
+          "style": "blocks",
+          "replay": "record/20261129T085419Z_league_team097_sweep_team097_v1.5_293492.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 397,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -326,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 71,
+          "worst_seat_margin": -326,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 639858,
+          "style": "lanes",
+          "replay": "record/20261129T085440Z_league_team097_sweep_team097_v1.5_639858.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 140,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1241,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1381,
+          "worst_seat_margin": 140,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 57072,
+          "style": "walls",
+          "replay": "record/20261129T085459Z_league_team097_sweep_team097_v1.5_57072.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 1043,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1337,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 2380,
+          "worst_seat_margin": 1043,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 724574,
+          "style": "open",
+          "replay": "record/20261129T085520Z_league_team097_sweep_team097_v1.5_724574.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -77,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -537,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -614,
+          "worst_seat_margin": -537,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 494773,
+          "style": "mixed",
+          "replay": "record/20261129T085542Z_league_team097_sweep_team097_v1.5_494773.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 1196,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -1215,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -19,
+          "worst_seat_margin": -1215,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 939047,
+          "style": "blocks",
+          "replay": "record/20261129T085602Z_league_team097_sweep_team097_v1.5_939047.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -1169,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -16,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -1185,
+          "worst_seat_margin": -1169,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 881600,
+          "style": "lanes",
+          "replay": "record/20261129T085623Z_league_team097_sweep_team097_v1.5_881600.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -176,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -713,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -889,
+          "worst_seat_margin": -713,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 881450,
+          "style": "walls",
+          "replay": "record/20261129T085645Z_league_team097_sweep_team097_v1.5_881450.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 16,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 35,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 51,
+          "worst_seat_margin": 16,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 411552,
+          "style": "open",
+          "replay": "record/20261129T085708Z_league_team097_sweep_team097_v1.5_411552.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 574,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1631,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 2205,
+          "worst_seat_margin": 574,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 573625,
+          "style": "mixed",
+          "replay": "record/20261129T085728Z_league_team097_sweep_team097_v1.5_573625.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 1233,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 857,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 2090,
+          "worst_seat_margin": 857,
+          "winner": 0,
+          "reason": "wins"
+        }
+      ]
+    },
+    "spar_raid_early": {
+      "score_legs": {
+        "wins": 11,
+        "losses": 9
+      },
+      "score_pairs": {
+        "1-1": 7,
+        "2-0": 2,
+        "0-2": 1
+      },
+      "official_pairs": {
+        "1-1": 7,
+        "2-0": 2,
+        "0-2": 1
+      },
+      "game_reasons_by_outcome": {
+        "score/win": 11,
+        "score/loss": 9
+      },
+      "match_reasons_by_outcome": {
+        "score/win": 2,
+        "score/loss": 5,
+        "wins/win": 2,
+        "wins/loss": 1
+      },
+      "mean_leg_margin": 31.35,
+      "minimum_worst_seat_margin": -650,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 293492,
+          "style": "blocks",
+          "replay": "record/20261129T085423Z_league_team097_sweep_spar_raid_early_293492.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 316,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -299,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 17,
+          "worst_seat_margin": -299,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 639858,
+          "style": "lanes",
+          "replay": "record/20261129T085443Z_league_team097_sweep_spar_raid_early_639858.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -326,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 278,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -48,
+          "worst_seat_margin": -326,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 57072,
+          "style": "walls",
+          "replay": "record/20261129T085502Z_league_team097_sweep_spar_raid_early_57072.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -288,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 210,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -78,
+          "worst_seat_margin": -288,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 724574,
+          "style": "open",
+          "replay": "record/20261129T085524Z_league_team097_sweep_spar_raid_early_724574.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -650,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 94,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -556,
+          "worst_seat_margin": -650,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 494773,
+          "style": "mixed",
+          "replay": "record/20261129T085546Z_league_team097_sweep_spar_raid_early_494773.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -295,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 363,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 68,
+          "worst_seat_margin": -295,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 939047,
+          "style": "blocks",
+          "replay": "record/20261129T085606Z_league_team097_sweep_spar_raid_early_939047.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 82,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -181,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -99,
+          "worst_seat_margin": -181,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 881600,
+          "style": "lanes",
+          "replay": "record/20261129T085627Z_league_team097_sweep_spar_raid_early_881600.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 48,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -163,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -115,
+          "worst_seat_margin": -163,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 881450,
+          "style": "walls",
+          "replay": "record/20261129T085649Z_league_team097_sweep_spar_raid_early_881450.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 281,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 377,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 658,
+          "worst_seat_margin": 281,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 411552,
+          "style": "open",
+          "replay": "record/20261129T085712Z_league_team097_sweep_spar_raid_early_411552.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 502,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1277,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1779,
+          "worst_seat_margin": 502,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 573625,
+          "style": "mixed",
+          "replay": "record/20261129T085732Z_league_team097_sweep_spar_raid_early_573625.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -400,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -599,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -999,
+          "worst_seat_margin": -599,
+          "winner": 1,
+          "reason": "wins"
+        }
+      ]
+    },
+    "spar_attack_v2": {
+      "score_legs": {
+        "losses": 8,
+        "wins": 12
+      },
+      "score_pairs": {
+        "1-1": 6,
+        "0-2": 1,
+        "2-0": 3
+      },
+      "official_pairs": {
+        "1-1": 6,
+        "0-2": 1,
+        "2-0": 3
+      },
+      "game_reasons_by_outcome": {
+        "score/loss": 8,
+        "score/win": 12
+      },
+      "match_reasons_by_outcome": {
+        "score/loss": 3,
+        "score/win": 3,
+        "wins/loss": 1,
+        "wins/win": 3
+      },
+      "mean_leg_margin": 82.65,
+      "minimum_worst_seat_margin": -975,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 293492,
+          "style": "blocks",
+          "replay": "record/20261129T085427Z_league_team097_sweep_spar_attack_v2_293492.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -580,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 154,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -426,
+          "worst_seat_margin": -580,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 639858,
+          "style": "lanes",
+          "replay": "record/20261129T085448Z_league_team097_sweep_spar_attack_v2_639858.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -469,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 683,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 214,
+          "worst_seat_margin": -469,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 57072,
+          "style": "walls",
+          "replay": "record/20261129T085505Z_league_team097_sweep_spar_attack_v2_57072.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -975,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 353,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -622,
+          "worst_seat_margin": -975,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 724574,
+          "style": "open",
+          "replay": "record/20261129T085528Z_league_team097_sweep_spar_attack_v2_724574.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -197,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -716,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -913,
+          "worst_seat_margin": -716,
+          "winner": 1,
+          "reason": "wins"
+        },
+        {
+          "seed": 494773,
+          "style": "mixed",
+          "replay": "record/20261129T085550Z_league_team097_sweep_spar_attack_v2_494773.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 842,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -198,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 644,
+          "worst_seat_margin": -198,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 939047,
+          "style": "blocks",
+          "replay": "record/20261129T085609Z_league_team097_sweep_spar_attack_v2_939047.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 456,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 44,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 500,
+          "worst_seat_margin": 44,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 881600,
+          "style": "lanes",
+          "replay": "record/20261129T085631Z_league_team097_sweep_spar_attack_v2_881600.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 1244,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -259,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 985,
+          "worst_seat_margin": -259,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 881450,
+          "style": "walls",
+          "replay": "record/20261129T085653Z_league_team097_sweep_spar_attack_v2_881450.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 594,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 580,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1174,
+          "worst_seat_margin": 580,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 411552,
+          "style": "open",
+          "replay": "record/20261129T085716Z_league_team097_sweep_spar_attack_v2_411552.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 714,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 202,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 916,
+          "worst_seat_margin": 202,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 573625,
+          "style": "mixed",
+          "replay": "record/20261129T085735Z_league_team097_sweep_spar_attack_v2_573625.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -833,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 14,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -819,
+          "worst_seat_margin": -833,
+          "winner": 1,
+          "reason": "score"
+        }
+      ]
+    }
+  }
+}

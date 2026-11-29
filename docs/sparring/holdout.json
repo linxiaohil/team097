@@ -1,0 +1,82 @@
+{
+  "maps": [
+    {
+      "seed": 382511,
+      "style": "blocks"
+    },
+    {
+      "seed": 261468,
+      "style": "lanes"
+    },
+    {
+      "seed": 798308,
+      "style": "walls"
+    },
+    {
+      "seed": 331421,
+      "style": "open"
+    },
+    {
+      "seed": 904333,
+      "style": "mixed"
+    }
+  ],
+  "early_turns": 100,
+  "comparisons": {
+    "team097_counter": {
+      "team097_v1.5": {
+        "player": {
+          "games": 10,
+          "wins": 5,
+          "losses": 5,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": 33.7,
+          "mean_reply_ms": 2.016,
+          "p95_reply_ms": 3.688,
+          "closes": 171,
+          "closes_per_game": 17.1,
+          "mean_close_gain": 109.708,
+          "median_close_gain": 91,
+          "cuts": 0,
+          "cuts_suffered": 6,
+          "downs": 6,
+          "enemy_cells_stolen": 11324,
+          "enemy_cells_stolen_early": 0,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 124.5
+        },
+        "opponent": {
+          "games": 10,
+          "wins": 5,
+          "losses": 5,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": -33.7,
+          "mean_reply_ms": 4.284,
+          "p95_reply_ms": 8.657,
+          "closes": 156,
+          "closes_per_game": 15.6,
+          "mean_close_gain": 121.506,
+          "median_close_gain": 107.0,
+          "cuts": 6,
+          "cuts_suffered": 0,
+          "downs": 0,
+          "enemy_cells_stolen": 10834,
+          "enemy_cells_stolen_early": 0,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 164.5
+        }
+      }
+    }
+  },
+  "replays": [
+    "20261129T083327Z_league_team097_counter_team097_v1.5_382511.json",
+    "20261129T083332Z_league_team097_counter_team097_v1.5_261468.json",
+    "20261129T083338Z_league_team097_counter_team097_v1.5_798308.json",
+    "20261129T083346Z_league_team097_counter_team097_v1.5_331421.json",
+    "20261129T083352Z_league_team097_counter_team097_v1.5_904333.json"
+  ]
+}

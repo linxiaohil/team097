@@ -1,0 +1,299 @@
+{
+  "team097_patrol": {
+    "team097_v1.0": {
+      "score_legs": {
+        "wins": 7,
+        "losses": 3
+      },
+      "score_pairs": {
+        "1-1": 3,
+        "2-0": 2
+      },
+      "official_pairs": {
+        "1-1": 3,
+        "2-0": 2
+      },
+      "game_reasons_by_outcome": {
+        "score/win": 7,
+        "score/loss": 3
+      },
+      "match_reasons_by_outcome": {
+        "score/win": 2,
+        "wins/win": 2,
+        "score/loss": 1
+      },
+      "mean_leg_margin": 150.0,
+      "minimum_worst_seat_margin": -1015,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 794915,
+          "style": "blocks",
+          "replay": "record/20261129T090908Z_league_team097_patrol_team097_v1.0_794915.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 233,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -42,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 191,
+          "worst_seat_margin": -42,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 371844,
+          "style": "lanes",
+          "replay": "record/20261129T090925Z_league_team097_patrol_team097_v1.0_371844.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 20,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1190,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1210,
+          "worst_seat_margin": 20,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 445099,
+          "style": "walls",
+          "replay": "record/20261129T090943Z_league_team097_patrol_team097_v1.0_445099.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 185,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 527,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 712,
+          "worst_seat_margin": 185,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 862739,
+          "style": "open",
+          "replay": "record/20261129T091003Z_league_team097_patrol_team097_v1.0_862739.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -1015,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 386,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -629,
+          "worst_seat_margin": -1015,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 842978,
+          "style": "mixed",
+          "replay": "record/20261129T091022Z_league_team097_patrol_team097_v1.0_842978.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -98,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 114,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 16,
+          "worst_seat_margin": -98,
+          "winner": 0,
+          "reason": "score"
+        }
+      ]
+    },
+    "spar_attack_v2": {
+      "score_legs": {
+        "losses": 5,
+        "wins": 5
+      },
+      "score_pairs": {
+        "1-1": 3,
+        "2-0": 1,
+        "0-2": 1
+      },
+      "official_pairs": {
+        "1-1": 3,
+        "2-0": 1,
+        "0-2": 1
+      },
+      "game_reasons_by_outcome": {
+        "score/loss": 5,
+        "score/win": 5
+      },
+      "match_reasons_by_outcome": {
+        "score/loss": 1,
+        "score/win": 2,
+        "wins/win": 1,
+        "wins/loss": 1
+      },
+      "mean_leg_margin": 93.0,
+      "minimum_worst_seat_margin": -1331,
+      "errors": {
+        "player": 0,
+        "opponent": 0
+      },
+      "matches": [
+        {
+          "seed": 794915,
+          "style": "blocks",
+          "replay": "record/20261129T090912Z_league_team097_patrol_spar_attack_v2_794915.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -1057,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 740,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -317,
+          "worst_seat_margin": -1057,
+          "winner": 1,
+          "reason": "score"
+        },
+        {
+          "seed": 371844,
+          "style": "lanes",
+          "replay": "record/20261129T090929Z_league_team097_patrol_spar_attack_v2_371844.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -231,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 326,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 95,
+          "worst_seat_margin": -231,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 445099,
+          "style": "walls",
+          "replay": "record/20261129T090947Z_league_team097_patrol_spar_attack_v2_445099.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -284,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1334,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1050,
+          "worst_seat_margin": -284,
+          "winner": 0,
+          "reason": "score"
+        },
+        {
+          "seed": 862739,
+          "style": "open",
+          "replay": "record/20261129T091008Z_league_team097_patrol_spar_attack_v2_862739.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": 770,
+              "winner": 0,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": 1202,
+              "winner": 0,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": 1972,
+          "worst_seat_margin": 770,
+          "winner": 0,
+          "reason": "wins"
+        },
+        {
+          "seed": 842978,
+          "style": "mixed",
+          "replay": "record/20261129T091027Z_league_team097_patrol_spar_attack_v2_842978.json",
+          "legs": [
+            {
+              "seat": 0,
+              "margin": -539,
+              "winner": 1,
+              "reason": "score"
+            },
+            {
+              "seat": 1,
+              "margin": -1331,
+              "winner": 1,
+              "reason": "score"
+            }
+          ],
+          "aggregate_score_margin": -1870,
+          "worst_seat_margin": -1331,
+          "winner": 1,
+          "reason": "wins"
+        }
+      ]
+    }
+  }
+}

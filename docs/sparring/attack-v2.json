@@ -1,0 +1,135 @@
+{
+  "maps": [
+    {
+      "seed": 672725,
+      "style": "blocks"
+    },
+    {
+      "seed": 699442,
+      "style": "lanes"
+    },
+    {
+      "seed": 572044,
+      "style": "walls"
+    },
+    {
+      "seed": 950713,
+      "style": "open"
+    },
+    {
+      "seed": 663032,
+      "style": "mixed"
+    }
+  ],
+  "early_turns": 100,
+  "comparisons": {
+    "team097_v1.5": {
+      "spar_attack_v2": {
+        "player": {
+          "games": 10,
+          "wins": 6,
+          "losses": 4,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": 247.4,
+          "mean_reply_ms": 4.217,
+          "p95_reply_ms": 8.897,
+          "closes": 152,
+          "closes_per_game": 15.2,
+          "mean_close_gain": 128.184,
+          "median_close_gain": 121.0,
+          "cuts": 3,
+          "cuts_suffered": 5,
+          "downs": 5,
+          "enemy_cells_stolen": 11188,
+          "enemy_cells_stolen_early": 12,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 182.5
+        },
+        "opponent": {
+          "games": 10,
+          "wins": 4,
+          "losses": 6,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": -247.4,
+          "mean_reply_ms": 1.902,
+          "p95_reply_ms": 3.423,
+          "closes": 172,
+          "closes_per_game": 17.2,
+          "mean_close_gain": 106.727,
+          "median_close_gain": 98.0,
+          "cuts": 5,
+          "cuts_suffered": 3,
+          "downs": 4,
+          "enemy_cells_stolen": 9749,
+          "enemy_cells_stolen_early": 0,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 182.5
+        }
+      }
+    },
+    "team097_counter": {
+      "spar_attack_v2": {
+        "player": {
+          "games": 10,
+          "wins": 6,
+          "losses": 4,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": 259.2,
+          "mean_reply_ms": 1.892,
+          "p95_reply_ms": 3.34,
+          "closes": 164,
+          "closes_per_game": 16.4,
+          "mean_close_gain": 120.53,
+          "median_close_gain": 95.0,
+          "cuts": 0,
+          "cuts_suffered": 5,
+          "downs": 5,
+          "enemy_cells_stolen": 12130,
+          "enemy_cells_stolen_early": 0,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 174.0
+        },
+        "opponent": {
+          "games": 10,
+          "wins": 4,
+          "losses": 6,
+          "pending": 0,
+          "normal_games": 10,
+          "errors": 0,
+          "mean_margin": -259.2,
+          "mean_reply_ms": 1.855,
+          "p95_reply_ms": 3.282,
+          "closes": 169,
+          "closes_per_game": 16.9,
+          "mean_close_gain": 113.432,
+          "median_close_gain": 104,
+          "cuts": 5,
+          "cuts_suffered": 0,
+          "downs": 0,
+          "enemy_cells_stolen": 10013,
+          "enemy_cells_stolen_early": 0,
+          "games_with_steals": 10,
+          "median_first_steal_turn": 226.0
+        }
+      }
+    }
+  },
+  "replays": [
+    "20261129T083417Z_league_team097_v1.5_spar_attack_v2_672725.json",
+    "20261129T083426Z_league_team097_v1.5_spar_attack_v2_699442.json",
+    "20261129T083436Z_league_team097_v1.5_spar_attack_v2_572044.json",
+    "20261129T083447Z_league_team097_v1.5_spar_attack_v2_950713.json",
+    "20261129T083457Z_league_team097_v1.5_spar_attack_v2_663032.json",
+    "20261129T083420Z_league_team097_counter_spar_attack_v2_672725.json",
+    "20261129T083430Z_league_team097_counter_spar_attack_v2_699442.json",
+    "20261129T083439Z_league_team097_counter_spar_attack_v2_572044.json",
+    "20261129T083451Z_league_team097_counter_spar_attack_v2_950713.json",
+    "20261129T083500Z_league_team097_counter_spar_attack_v2_663032.json"
+  ]
+}

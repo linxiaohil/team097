@@ -20,7 +20,7 @@ from engine.board import generate_map
 from engine.game import MAX_TURNS
 from engine.match import play_game, summarize
 from engine.replay_index import refresh_index
-from engine.runtime import build_bot
+from engine.runtime import build_bot, league_directory
 
 
 def save(path, data):
@@ -65,12 +65,12 @@ def main():
     parser.add_argument("--only-new", nargs="+", default=[])
     parser.add_argument("--seed", type=int, default=20261129)
     parser.add_argument("--count", type=int, default=48)
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--workers", type=int, default=1)
     options = parser.parse_args()
     if len(options.names) != len(set(options.names)) or any(Path(n).name != n for n in options.names):
         parser.error("Specify distinct local bot directory names")
     seeds = random.Random(options.seed).sample(range(10000, 2**30), options.count)
-    run_dir = ROOT / "build" / f"league-{options.seed}-{options.count}"
+    run_dir = league_directory(options.seed, options.count)
     output = run_dir / "results"
     output.mkdir(parents=True, exist_ok=True)
     builds = {}
