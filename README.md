@@ -1,5 +1,15 @@
 # team097
 
+## 独立策略下载
+
+每个标签都把该版的策略源码、CMake 片段、平台清单和中文说明放在根目录，解压后可装入 player-kit 的 `bots` 目录。
+
+| 综合排名 | 版本 | 策略特点 | 文档 | 完整版本 |
+| ---: | --- | --- | --- | --- |
+| 1 | c12 | 从两侧搜索四边闭环，用洪泛填充估算可夺领地。 | [设计与实测](docs/releases/c12.md) | [下载 ZIP](https://github.com/linxiaohil/team097/archive/refs/tags/strategy-c12.zip) |
+| 2 | v3 | 根据敌线侵入价值，比较领地内拦截与继续围地的收益。 | [设计与实测](docs/releases/v3.md) | [下载 ZIP](https://github.com/linxiaohil/team097/archive/refs/tags/strategy-v3.zip) |
+| 3 | b2 | 结合每格受击窗口和对手的切线倾向调整围地风险。 | [设计与实测](docs/releases/b2.md) | [下载 ZIP](https://github.com/linxiaohil/team097/archive/refs/tags/strategy-b2.zip) |
+
 独立的[路线学习实验](experiments/route_learning/README.md)包含手工、线性、小型神经网络和两回合近身搜索四种方案，以及训练数据、权重和 240 局实战结果。
 
 当前参赛策略为 **v3 领地内拦截**，本地对战可使用 `team097` 或 `team097_v3`。它由 **v2 大圈反夺地** 派生。在十张新的平台生成地图上换位对战，v3 对 v1.5 取得 8 场胜利，对开局抢地取得 9 场胜利。原版 v1.0 继续作为本地 baseline。[选版依据与回放](docs/score-iteration/README.md)
