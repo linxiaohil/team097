@@ -1,0 +1,29 @@
+{
+  "maps": 60,
+  "observations": 140,
+  "opponents": {
+    "spar_raid": 20,
+    "spar_raid_early": 20,
+    "head_to_head": 100
+  },
+  "penalty": 2.0,
+  "threshold": 6.0,
+  "oof_metrics": {
+    "selected_v2": 64,
+    "choice_accuracy": 0.44285714285714284,
+    "mean_gain_vs_v3": -90.22142857142858,
+    "common_opponent": {
+      "games": 40,
+      "score_wins_b3_v2_v3": [
+        25,
+        24,
+        26
+      ],
+      "mean_margin_b3_v2_v3": [
+        110.325,
+        139.75,
+        170.3
+      ]
+    }
+  }
+}
