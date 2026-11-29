@@ -379,9 +379,10 @@ private:
            }
            return -1;
        }
-       bool simulate(const Leg* legs, int nl, Sim& s) {
+       bool simulate(const Leg* legs, int nl, Sim& s, int start = -1, int heading = -1) {
            ++visitStamp_;
-           int x = meX_, y = meY_;
+           int x = start < 0 ? meX_ : start % W_, y = start < 0 ? meY_ : start / W_;
+           if (heading < 0) heading = meDir_;
            bool hasTrail = meTl_ > 0;
            s.n = 0; s.nt = 0; s.turns = 0; s.cap = false;
            s.minx = s.maxx = x; s.miny = s.maxy = y;
@@ -395,7 +396,7 @@ private:
                    int steps = moveSteps(x, y);
                    for (int st = 0; st < steps; ++st) {
                        if (first) {
-                           if (d == (meDir_ ^ 1)) return false;
+                           if (d == (heading ^ 1)) return false;
                            first = false;
                        }
                        x += strat_detail::DX[d]; y += strat_detail::DY[d];
@@ -435,8 +436,10 @@ private:
        }
        // Extend a short outbound path with legal turns towards the nearest
        // territory, avoiding both the existing contour and this path's prefix.
-       bool completeLoop(const Leg* prefix, int prefixSize, int horizon, Leg* route, int& count) {
-           int cell = idx(meX_, meY_), heading = meDir_, leg = 0, walked = 0;
+       bool completeLoop(const Leg* prefix, int prefixSize, int horizon, Leg* route, int& count,
+                         int start = -1, int heading = -1) {
+           int cell = start < 0 ? idx(meX_, meY_) : start, leg = 0, walked = 0;
+           if (heading < 0) heading = meDir_;
            bool outside = meTl_ > 0;
            count = 0;
            ++visitStamp_;
@@ -480,13 +483,89 @@ private:
            }
            return false;
        }
-       bool pathSafe(const Sim& s) const {
-           int L = s.turns + P_MARGIN;
+       bool pathSafe(const Sim& s, int approach = 0) const {
+           int L = approach + s.turns + P_MARGIN;
            if (meTl_ > 0 && minDe_ <= L) return false;
            for (int i = 0; i < s.nt; ++i) {
                if (de_[s.tcells[i]] <= L) return false;
            }
            return true;
+       }
+       // Price the entire trip from the current head, including all commands
+       // needed to reach another launch point inside friendly territory.
+       int chooseLaunch(int remaining, double& bestRate) {
+           struct Launch { int cell, heading, out, distance, first, priority; };
+           static constexpr int depth = 20;
+           std::vector<Launch> exits;
+           std::array<bool, MAXC * 4> seen{}, exitSeen{};
+           const int start = idx(meX_, meY_);
+           routes_[0] = {start, meDir_, 0, -1, 0};
+           seen[4 * start + meDir_] = true;
+           int head = 0, tail = 1;
+           while (head < tail) {
+               const auto node = routes_[head++];
+               for (int d = 0; d < 4; ++d) {
+                   if (d == (node.heading ^ 1)) continue;
+                   const auto m = moves_[node.cell][d];
+                   if (m.last < 0) continue;
+                   if (own_[m.first] == seat_ && own_[m.last] == seat_) {
+                       const int state = 4 * m.last + d;
+                       if (!seen[state] && node.turns < depth) {
+                           seen[state] = true;
+                           routes_[tail++] = {m.last, d, node.turns + 1, node.turns ? node.firstDir : d, 0};
+                       }
+                       continue;
+                   }
+                   const int edge = 4 * node.cell + d;
+                   if (node.cell == start || exitSeen[edge] || node.turns + 3 > remaining) continue;
+                   exitSeen[edge] = true;
+                   const int slack = de_[m.first] - node.turns;
+                   if (slack <= 2) continue;
+                   int value = std::min(36, slack) - node.turns;
+                   int ahead = node.cell;
+                   for (int i = 0; i < 8; ++i) {
+                       ahead = moves_[ahead][d].first;
+                       if (ahead < 0 || own_[ahead] == seat_) break;
+                       value += int(2 * cellVal(ahead));
+                   }
+                   exits.push_back({node.cell, node.heading, d, node.turns, node.firstDir, value});
+               }
+           }
+           std::stable_sort(exits.begin(), exits.end(), [](const Launch& a, const Launch& b) {
+               return a.priority > b.priority;
+           });
+           // Evaluate spatially distinct exits before refining neighbouring ones.
+           // A narrow uncovered edge can otherwise occupy the entire shortlist.
+           std::vector<Launch> picked;
+           for (const auto& e : exits) {
+               bool nearby = false;
+               for (const auto& p : picked) {
+                   if (e.out == p.out && std::abs(e.cell % W_ - p.cell % W_) +
+                       std::abs(e.cell / W_ - p.cell / W_) < 4) { nearby = true; break; }
+               }
+               if (nearby) continue;
+               picked.push_back(e);
+               if (picked.size() >= 12) break;
+           }
+           int approachDir = -1;
+           for (const auto& e : picked) {
+               if (elapsedMs() >= 32.0) break;
+               for (int a : {2, 4, 7, 11, 16}) {
+                   for (int b : {2, 5, 9, 15}) {
+                       for (int side : {0, 1}) {
+                           const Leg prefix[2] = {{e.out, a}, {(e.out < 2 ? 2 : 0) + side, b}};
+                           Leg route[6];
+                           int count;
+                           Sim s;
+                           if (!completeLoop(prefix, 2, remaining - e.distance, route, count, e.cell, e.heading) ||
+                               !simulate(route, count, s, e.cell, e.heading) || !pathSafe(s, e.distance)) continue;
+                           double rate = exactGain(s) / (P_C0 + s.turns + e.distance) * 0.94;
+                           if (rate > bestRate) { bestRate = rate; approachDir = e.first; }
+                       }
+                   }
+               }
+           }
+           return approachDir;
        }
        double estGain(const Sim& s) const {
            int x0 = s.minx, x1 = s.maxx, y0 = s.miny, y1 = s.maxy;
@@ -680,6 +759,10 @@ private:
                        }
                    }
                }
+           }
+           if (meTl_ == 0 && remaining > 4) {
+               const int d = chooseLaunch(remaining, bestRate);
+               if (d >= 0) { bestDir = d; bestNl = 0; }
            }
            // random / hill-climbing refinement with the remaining budget
            {
