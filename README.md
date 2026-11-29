@@ -2,7 +2,7 @@
 
 独立的[路线学习实验](experiments/route_learning/README.md)包含手工、线性、小型神经网络和两回合近身搜索四种方案，以及训练数据、权重和 240 局实战结果。
 
-当前参赛策略为 **领地内拦截（team097_patrol）**。在十张新的平台生成地图上换位对战，直接对 v1.5 取得 8 场胜利，对开局抢地取得 9 场胜利。v1.0 至 v1.5 均有独立介绍和冻结标签，原版 v1.0 继续作为本地 baseline。[选版依据与回放](docs/score-iteration/README.md)
+当前参赛策略为 **v3 领地内拦截**，本地对战可使用 `team097` 或 `team097_v3`。它由 **v2 大圈反夺地** 派生。在十张新的平台生成地图上换位对战，v3 对 v1.5 取得 8 场胜利，对开局抢地取得 9 场胜利。原版 v1.0 继续作为本地 baseline。[选版依据与回放](docs/score-iteration/README.md)
 
 ## 版本变化
 
@@ -14,6 +14,8 @@
 | [v1.3](docs/versions/v1.3.md) | 搜索短距离出线方案，根据缺陷和当前位置选择返程，并提高争夺对方领地的估值。 |
 | [v1.4](docs/versions/v1.4.md) | 从 v1.3 改进规则判断，区分加速回合的两个移动步，排除永久校准区，分别计算双方露边成本。 |
 | [v1.5](docs/versions/v1.5.md) | 从 v1.3 独立派生，比较多个领地边界出发点，将接近边界的时间计入闭环收益率。 |
+| [v2 大圈反夺地](docs/versions/v2.md) | 提高大面积夺地闭环的优先级，扩大候选路线搜索。历史回放名为 `team097_sweep`。 |
+| [v3 领地内拦截](docs/versions/v3.md) | 敌方轮廓深入己方领地时提前靠近并寻找拦截机会。历史回放名为 `team097_patrol`。 |
 
 ## 六版本联赛
 
@@ -43,6 +45,7 @@ v1.3 对原版取得了更大的平均分差，但 v1.2 对原版赢的单局更
 
 ```powershell
 python -m engine team097 baseline -seed 42
+python -m engine team097_v2 team097_v3 -seed 42
 python -m engine team097_v1.5 team097_v1.4 -seed 2001
 ```
 
