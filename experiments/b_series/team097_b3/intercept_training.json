@@ -1,8 +1,0 @@
-{
-  "maps": 26,
-  "matches": 104,
-  "observations": 49827,
-  "folds": 5,
-  "model_brier": 0.10483727873379836,
-  "horizon_prior_brier": 0.12973318562985478
-}
