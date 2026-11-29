@@ -18,14 +18,11 @@
 #ifndef DBG_T1
 #define DBG_T1 40
 #endif
-#ifndef P_EW
-#define P_EW 2.5          // aggressiveness weight for opponent-owned cells
-#endif
 #ifndef P_MARGIN
 #define P_MARGIN 0
 #endif
 #ifndef P_C0
-#define P_C0 20.0
+#define P_C0 38.0
 #endif
 #ifndef P_KB
 #define P_KB 6.0
@@ -34,16 +31,16 @@
 #define P_KW 1.5
 #endif
 #ifndef P_BUDGET_MS
-#define P_BUDGET_MS 20.0
+#define P_BUDGET_MS 6.0
 #endif
 #ifndef P_RAND_ITERS
-#define P_RAND_ITERS 3000
+#define P_RAND_ITERS 1350
 #endif
 #ifndef P_RAND_MS
-#define P_RAND_MS 35.0
+#define P_RAND_MS 18.0
 #endif
 #ifndef P_TOPK
-#define P_TOPK 6000
+#define P_TOPK 1000
 #endif
 namespace strat_detail {
 inline constexpr int DX[4] = {0, 0, -1, 1};
@@ -126,13 +123,7 @@ public:
            visitStamp_ = 0;
            markStamp_ = 0;
            myTrail_.reserve(tileCount_);
-           const int spawnDistance = std::max(1, std::abs(calibX_[0] - calibX_[1])
-                                                + std::abs(calibY_[0] - calibY_[1]));
            for (int k = 0; k < tileCount_; ++k) {
-               const int x = k % W_, y = k / W_;
-               const int home = std::abs(x - calibX_[seat_]) + std::abs(y - calibY_[seat_]);
-               const int away = std::abs(x - calibX_[opp_]) + std::abs(y - calibY_[opp_]);
-               tileValue_[k] = (terr_[k] == T_KEY ? 3.0 : 1.0) * (1.0 + 0.32 * (home - away) / spawnDistance);
                for (int d = 0; d < 4; ++d) {
                    const int dx = strat_detail::DX[d], dy = strat_detail::DY[d];
                    const int x = k % W_ + dx, y = k / W_ + dy;
@@ -209,9 +200,9 @@ private:
        struct Move { int first = -1, last = -1; };
        struct RouteNode { int cell, heading, turns, firstDir, deadline; };
        std::array<std::array<Move, 4>, MAXC> moves_{};
-       std::array<double, MAXC> tileValue_{};
        std::array<RouteNode, MAXC * 4> routes_{};
        std::array<int, MAXC> hd_{};       // distance to my territory in cells
+       std::array<int, MAXC> raidDist_{}; // map distance to capturable enemy land
        std::array<int, MAXP> ps_{};
        std::array<std::uint64_t, 48> rOwn_{}, rTrl_{};
        std::array<int, MAXC> visit_{};
@@ -221,6 +212,10 @@ private:
        int markStamp_ = 0;
        int enemyHomeTick_ = INF;
        int scoreLead_ = 0;
+       bool raiding_ = false;
+       std::array<int, MAXC> lostUntil_{};
+       double recentLoss_ = 0.0;
+       double raidWeight_ = 9.0;
        int minDe_ = INF;
        double constGain_ = 0;
        std::array<int, MAXC> qbuf_{};
@@ -244,17 +239,34 @@ private:
        void readState(const bot_sdk::TurnState& st) {
            turnNo_ = st.turn;
            scoreLead_ = st.score[seat_] - st.score[opp_];
+           int lostValue = 0;
+           int enemyLand = 0;
            for (int y = 0; y < H_; ++y) {
                const std::string& orow = st.owner[y];
                const std::string& crow = st.contour[y];
                for (int x = 0; x < W_; ++x) {
                    int k = y * W_ + x;
                    char o = orow[x];
+                   const int previous = own_[k];
                    own_[k] = (o == '.') ? -1 : o - '0';
+                   if (base_[k] < 0 && own_[k] == opp_) {
+                       ++enemyLand;
+                       if (turnNo_ > 1 && previous == seat_) {
+                           lostUntil_[k] = turnNo_ + 36;
+                           lostValue += terr_[k] == T_KEY ? 3 : 1;
+                       }
+                   }
                    char c = crow[x];
                    trl_[k] = (c == '.') ? -1 : c - '0';
                }
            }
+           recentLoss_ = 0.97 * recentLoss_ + lostValue;
+           raiding_ = turnNo_ > 24 || lostValue >= 12;
+           // Prefer building toward the frontier until there is enough enemy
+           // land to contest. A recent loss temporarily makes recovery pay more.
+           raidWeight_ = (enemyLand >= 24 ? 9.0 : 5.0) +
+                         std::clamp(recentLoss_ / 18.0, 0.0, 4.0) +
+                         std::clamp(-scoreLead_ / 180.0, -2.0, 2.0);
            const auto& me = st.beams[seat_];
            const auto& op = st.beams[opp_];
            meX_ = me.x; meY_ = me.y; meDir_ = strat_detail::dirIndex(me.dir); meAlive_ = me.alive;
@@ -284,8 +296,39 @@ private:
        double cellVal(int k) const {
            if (base_[k] >= 0 || terr_[k] == T_WALL) return 0;
            if (own_[k] == seat_) return 0;
-           const double v = tileValue_[k];
-           return own_[k] == opp_ ? v * P_EW : v;
+           const double face = terr_[k] == T_KEY ? 3.0 : 1.0;
+           if (!raiding_) return face;
+           if (own_[k] == opp_) {
+               const double recovery = lostUntil_[k] > turnNo_ ? 2.0 : 0.0;
+               return (raidWeight_ + recovery) * face;
+           }
+           // Own a corridor near the opposing frontier so later raids have
+           // somewhere to open and close.
+           return face * (0.8 + 2.4 / (1.0 + 0.18 * raidDist_[k]));
+       }
+       void buildRaidDist() {
+           raidDist_.fill(INF);
+           int head = 0, tail = 0;
+           for (int k = 0; k < tileCount_; ++k) {
+               if (own_[k] == opp_ && base_[k] < 0) {
+                   raidDist_[k] = 0;
+                   qbuf_[tail++] = k;
+               }
+           }
+           if (tail == 0) {
+               const int spawn = idx(calibX_[opp_], calibY_[opp_]);
+               raidDist_[spawn] = 0;
+               qbuf_[tail++] = spawn;
+           }
+           while (head < tail) {
+               const int k = qbuf_[head++];
+               for (const Move& move : moves_[k]) {
+                   const int n = move.first;
+                   if (n < 0 || raidDist_[n] != INF) continue;
+                   raidDist_[n] = raidDist_[k] + 1;
+                   qbuf_[tail++] = n;
+               }
+           }
        }
        // A graph edge is one whole command. A beam can sweep an intermediate
        // cell even when its second step hits a wall. Only landings enter the queue.
@@ -549,7 +592,7 @@ private:
            }
            int approachDir = -1;
            for (const auto& e : picked) {
-               if (elapsedMs() >= 32.0) break;
+               if (elapsedMs() >= 12.0) break;
                for (int a : {2, 4, 7, 11, 16}) {
                    for (int b : {2, 5, 9, 15}) {
                        for (int side : {0, 1}) {
@@ -569,11 +612,9 @@ private:
        }
        double estGain(const Sim& s) const {
            int x0 = s.minx, x1 = s.maxx, y0 = s.miny, y1 = s.maxy;
-           int area = (x1 - x0 + 1) * (y1 - y0 + 1);
            int W1 = W_ + 1;
-           int mine = ps_[(y1 + 1) * W1 + x1 + 1] - ps_[y0 * W1 + x1 + 1]
-                    - ps_[(y1 + 1) * W1 + x0] + ps_[y0 * W1 + x0];
-           return area - mine;
+           return (ps_[(y1 + 1) * W1 + x1 + 1] - ps_[y0 * W1 + x1 + 1]
+                 - ps_[(y1 + 1) * W1 + x0] + ps_[y0 * W1 + x0]) * 0.25;
        }
        bool consumePlan(const Leg* legs, int nl, int tx, int ty, Leg* out, int& outNl) const {
            int x = planX0_, y = planY0_;
@@ -626,6 +667,7 @@ private:
                    const int safety = std::min(15, de_[move.last] - node.turns);
                    if (safety < (scoreLead_ > 0 ? 5 : 3)) continue;
                    int score = safety - 3 * node.turns;
+                   if (raiding_) score -= 6 * std::min(100, raidDist_[move.first]);
                    int cell = node.cell;
                    for (int i = 0; i < 5; ++i) {
                        cell = moves_[cell][d].first;
@@ -650,13 +692,14 @@ private:
        }
        int decide() {
            int remaining = maxTurns_ - turnNo_ + 1;
-           // prefix sums of own==seat
+           if (raiding_) buildRaidDist();
+           // Cheap bounding-box score used before evaluating the actual capture.
            int W1 = W_ + 1;
            for (int y = 0; y < H_; ++y) {
                for (int x = 0; x < W_; ++x) {
                    int k = y * W_ + x;
                    ps_[(y + 1) * W1 + x + 1] = ps_[y * W1 + x + 1] + ps_[(y + 1) * W1 + x]
-                                          - ps_[y * W1 + x] + (own_[k] == seat_ ? 1 : 0);
+                                          - ps_[y * W1 + x] + int(4 * cellVal(k));
                }
            }
            buildRows();
@@ -675,7 +718,7 @@ private:
            std::vector<Cand> cands;
            cands.reserve(4096);
            Sim s;
-           const int A = 41, B = 41;
+           const int A = 32, B = 26;
            for (int d1 = 0; d1 < 4; ++d1) {
                if (d1 == (meDir_ ^ 1)) continue;
                for (int a = 1; a <= A; ++a) {
@@ -749,7 +792,7 @@ private:
            if (meTl_ > 0) considerReturn(nullptr, 0);
            for (int d = 0; d < 4; ++d) {
                if (d == (meDir_ ^ 1)) continue;
-               for (int length = 1; length <= 23 && elapsedMs() < 26.0; length += 2) {
+               for (int length = 1; length <= 23 && elapsedMs() < 10.0; length += 2) {
                    Leg prefix[2] = {{d, length}, {0, 0}};
                    considerReturn(prefix, 1);
                    for (int side : {0, 1}) {
@@ -811,9 +854,12 @@ private:
                if (simulate(bestLegs, bestNl, s)) bestL = s.turns; else bestL = INF;
            }
            int arrival = 0;
-           int attackDir = intercept(remaining, arrival);
+           const bool contested = recentLoss_ >= 15.0 || opTl_ >= 18;
+           const int cutHorizon = raiding_ ? (contested ? 4 : 1) : remaining;
+           int attackDir = intercept(std::min(remaining, cutHorizon), arrival);
            if (attackDir >= 0) {
-               const double disrupted = P_KB + P_KW * opTl_ + 0.12 * std::min(1600, opTl_ * opTl_);
+               double disrupted = P_KB + P_KW * opTl_ + 0.12 * std::min(1600, opTl_ * opTl_);
+               if (raiding_ && contested) disrupted *= 1.0 + std::min(0.60, recentLoss_ / 90.0);
                if (disrupted / (arrival + 2.0) > bestRate) {
                    bestDir = attackDir;
                    bestNl = 0;
