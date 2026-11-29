@@ -759,16 +759,40 @@ private:
            double bestRate = 0;
            int bestDir = -1;
            Leg bestLegs[6]; int bestNl = 0;
+           // Try a full perimeter around the launch point. On entering the
+           // fourth edge the beam can close on either side of the initial tile.
+           for (int d = 0; d < 4; ++d) {
+               if (d == (meDir_ ^ 1)) continue;
+               for (int side = 0; side < 2; ++side) {
+                   const int across = (d < 2 ? 2 : 0) + side;
+                   for (int a = 3; a <= 30; a += 3) {
+                       for (int b = 3; b <= 30; b += 3) {
+                           for (int offset : {-2, 0, 2}) {
+                               Leg loop[] = {{d,a},{across,b},{d ^ 1,a + offset},{across ^ 1,-1}};
+                               if (!simulate(loop, 4, s) || s.turns > limitT || !pathSafe(s)) continue;
+                               double rate = exactGain(s) / (P_C0 + s.turns);
+                               if (rate <= bestRate) continue;
+                               bestRate = rate;
+                               bestDir = d;
+                               bestNl = 4;
+                               std::copy_n(loop, 4, bestLegs);
+                           }
+                       }
+                   }
+               }
+           }
            if (planNl_ > 0 && meTl_ > 0) {
                Leg rem[6]; int remNl = 0;
                if (consumePlan(planLegs_, planNl_, meX_, meY_, rem, remNl) && remNl > 0) {
                    if (simulate(rem, remNl, s) && s.cap && s.turns <= limitT && pathSafe(s)) {
                        double g = exactGain(s);
                        double rate = g / (s.turns + P_C0);
-                       bestRate = rate * 1.02;  // slight stickiness
+                       if (rate * 1.02 > bestRate) {
+                       bestRate = rate * 1.02;
                        bestDir = rem[0].d;
                        bestNl = remNl;
                        for (int j = 0; j < remNl; ++j) bestLegs[j] = rem[j];
+                       }
                    }
                }
            }
